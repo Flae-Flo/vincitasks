@@ -26,7 +26,7 @@ ENV APP_VERSION=${APP_VERSION}
 ENV VINCITASKS_DB=/tmp/vincitasks.db
 
 # Création de l'utilisateur non root
-RUN useradd --uid 10001 --no-create-home appuser
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin appuser
 USER appuser
 
 # Port utilisé
