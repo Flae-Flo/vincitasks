@@ -1,0 +1,20 @@
+##[group]Run actions/upload-artifact@v4
+  retention-days: 90
+  if-no-files-found: warn
+  compression-level: 6
+  include-hidden-files: false
+##[endgroup]
+(node:2803) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+With the provided path, there will be 1 file uploaded
+Artifact name is valid!
+Root directory input is valid!
+Beginning upload of artifact content to blob storage
+(node:2803) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 12994
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact zip is 2b143f1ea5d79b5966762e852452be8fa2633063cc2ba755e62543b372396a95
+Finalizing artifact upload
+Artifact sbom-vincitasks.zip successfully finalized. Artifact ID 15617951103
+Artifact sbom-vincitasks has been successfully uploaded! Final size is 12994 bytes. Artifact ID is 15617951103
+Artifact download URL: https://github.com/Flae-Flo/vincitasks/actions/runs/46904191072/artifacts/15617951103

@@ -1,0 +1,44 @@
+##[group]Run bandit -r app wsgi.py --severity-level medium
+bandit -r app wsgi.py --severity-level medium
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+##[endgroup]
+[main]	INFO	profile include tests: None
+[main]	INFO	profile exclude tests: None
+[main]	INFO	cli include tests: None
+[main]	INFO	cli exclude tests: None
+[main]	INFO	running on Python 3.12.16
+Run started:2026-12-02 14:34:51.098209+00:00
+
+Test results:
+>> Issue: [B104:hardcoded_bind_all_interfaces] Possible binding to all interfaces.
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b104_hardcoded_bind_all_interfaces.html
+5	if __name__ == "__main__":
+6	    app.run(host="0.0.0.0", port=8000, debug=True)
+
+--------------------------------------------------
+>> Issue: [B608:hardcoded_sql_expressions] Possible SQL injection vector through string-based query construction.
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html
+66	    # Recherche rapide (à revoir)
+67	    query = "SELECT * FROM tasks WHERE title LIKE '%" + q + "%'"
+68	    rows = get_db().execute(query).fetchall()
+
+--------------------------------------------------
+>> Issue: [B506:yaml_load] Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b506_yaml_load.html
+74	    """Importe une liste de tâches au format YAML."""
+75	    data = yaml.load(request.get_data(as_text=True), Loader=yaml.Loader)
+76	    db = get_db()
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 108
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+	Total issues (by confidence):
+Files skipped (0):
+##[error]Process completed with exit code 1.

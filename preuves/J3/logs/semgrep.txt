@@ -1,0 +1,37 @@
+##[group]Run semgrep scan \
+semgrep scan \
+  --config p/python \
+  --config p/owasp-top-ten \
+  --sarif \
+  --output semgrep.sarif
+##[endgroup]
+               
+               
+┌─────────────┐
+│ Scan Status │
+└─────────────┘
+  Scanning 25 files tracked by git with 564 Code rules:
+                                                                                                                        
+  Language      Rules   Files          Origin      Rules                                                                
+ ─────────────────────────────        ───────────────────                                                               
+  <multilang>       6      25          Community     564                                                                
+  yaml             25       6                                                                                           
+  python          151       5                                                                                           
+  bash              1       2                                                                                           
+  dockerfile        4       1                                                                                           
+                                                                                                                        
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 21 (21 blocking)
+ • Rules run: 187
+ • Targets scanned: 25
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Files matching .semgrepignore patterns: 3
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 187 rules on 25 files: 21 findings.
