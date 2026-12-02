@@ -1,6 +1,6 @@
 # Rapport de TP – CI/CD M1
 
-Nom(s) : Floriane Mathonnat, Lynxquou  
+Nom(s) : Floriane Mathonnat,  
 Dépôt : https://github.com/Flae-Flo/vincitasks
 
 ## Jour 1 – Contrôle des changements et premier pipeline
