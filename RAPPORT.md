@@ -489,7 +489,7 @@ Après modification, le workflow Security n°5 a réussi en 18 s (30 commits ana
 
 ![Contrôles et revue obligatoire](preuves/J3/pr16-controles-revue.png)
 
-La réexécution du CD et du rollback avec les nouveaux paramètres n'a pas encore été documentée. Gitleaks passe sur les PR mais n'est pas encore configuré comme check obligatoire dans le ruleset de main (contrairement aux trois checks CI).
+À ce stade, le CD et le rollback restaient à vérifier et Gitleaks n’était pas encore obligatoire. Ces points sont repris dans les parties B et C.
 
 #### Étape 6 – Dependabot
 
@@ -532,6 +532,231 @@ Conformément à la consigne, aucune de ces PR n'a été fusionnée.
 
 ### Bilan intermédiaire du jour 3 – Partie A
 
-Les six étapes de la partie A ont été réalisées. Nous avons externalisé les secrets, ajouté la détection dans le pipeline et avant les commits, durci les quatre workflows et configuré la surveillance automatique des dépendances. Les huit tests passent et les alertes Bandit sont passées de cinq à trois. Les trois alertes moyennes restantes, les analyses SAST/SCA complémentaires et les validations du CD/rollback restent à traiter ou à documenter. L'exception Gitleaks est uniquement pédagogique ; l'historique n'a pas été purgé. Les parties B et C seront complétées lorsque les sujets seront disponibles.
+Les six étapes de la partie A ont été réalisées. Nous avons externalisé les secrets, ajouté la détection dans le pipeline et avant les commits, durci les quatre workflows et configuré la surveillance automatique des dépendances. Les huit tests passent et les alertes Bandit sont passées de cinq à trois. Les trois alertes moyennes restantes, les analyses SAST/SCA complémentaires et les validations du CD/rollback restent à traiter ou à documenter. L'exception Gitleaks est uniquement pédagogique ; l'historique n'a pas été purgé. Les parties B et C ci-dessous poursuivent ces travaux.
+
+
+### TP 3B – Pipeline de sécurité
+
+#### Étape 7 – Compléter security.yml
+
+Nous avons créé la branche `security/pipeline-securite` à partir de main, puis complété le workflow Security. Les cinq jobs sont indépendants et s'exécutent en parallèle. Le workflow se déclenche sur les push vers main, les PR vers main, chaque lundi à 6 h UTC (`0 6 * * 1`) et manuellement (`workflow_dispatch`). Nous avons conservé les permissions minimales et les SHA de checkout et setup-python introduits en partie A.
+
+| Job | Outil et configuration | Bloquant |
+|---|---|---|
+| secrets | Gitleaks, scan PR et historique complet | Oui |
+| sast | Semgrep en conteneur, règles p/python et p/owasp-top-ten, export SARIF, publication Code scanning | Non |
+| bandit | `bandit -r app wsgi.py --severity-level medium` | Oui |
+| sca | `pip-audit -r requirements.txt` et Trivy fs | Oui |
+| image | Build Docker, Trivy image et SBOM CycloneDX | Oui |
+
+Trivy est configuré avec `severity: HIGH,CRITICAL`, `ignore-unfixed: true` et `exit-code: "1"` pour les scans bloquants. Le job SAST dispose de `security-events: write` pour publier le SARIF. Le scan FS est exécuté même si pip-audit échoue ; le SBOM est généré même si le scan image échoue, à condition que le build ait réussi. Le SARIF Semgrep et le SBOM sont configurés pour une conservation de 90 jours.
+
+La PR n°32 a déclenché Security n°24 : durée totale 43 s, deux jobs réussis et trois en échec. Il s'agit du résultat attendu avant remédiation.
+
+![Premier pipeline de sécurité en échec](preuves/J3/B-pipeline-echec.png)
+
+| Job | Statut | Durée | Résultat |
+|---|---|---:|---|
+| Secrets | Succès | 9 s | 46 commits analysés, aucune fuite non exemptée |
+| SAST | Succès | 36 s | 21 alertes, non bloquant |
+| Bandit | Échec | 11 s | 3 alertes Medium |
+| SCA | Échec | 24 s | 25 signalements pip-audit ; Trivy FS réussi |
+| Image | Échec | 32 s | 1 vulnérabilité HIGH ; SBOM archivé |
+
+#### Inventaire des problèmes détectés
+
+**Bandit** : 108 lignes analysées, trois alertes de sévérité moyenne, aucune haute. Le code de retour 1 bloque le job.
+
+| Outil / règle | Fichier | Sévérité | Confiance | Risque |
+|---|---|---|---|---|
+| Bandit B104 / CWE-605 | wsgi.py:6 | Medium | Medium | Écoute sur toutes les interfaces |
+| Bandit B608 / CWE-89 | app/routes.py:67 | Medium | Low | Injection SQL par concaténation |
+| Bandit B506 / CWE-20 | app/routes.py:75 | Medium | High | Chargement YAML permettant l'instanciation d'objets arbitraires |
+
+![Alertes B104 et B608](preuves/J3/B-bandit-1.png)
+
+![Alerte B506 et bilan Bandit](preuves/J3/B-bandit-2.png)
+
+**pip-audit** : 25 signalements dans quatre dépendances, dont 14 identifiants distincts. Le tableau reprend chaque identifiant distinct et le nombre d'occurrences dans les logs. La sévérité n'est pas renseignée par cette sortie ; nous ne l'attribuons pas arbitrairement.
+
+| Outil | Fichier | Paquet / version | Identifiant | Sévérité | Correctif proposé | Occurrences |
+|---|---|---|---|---|---|---:|
+| pip-audit | requirements.txt | flask 3.0.3 | PYSEC-2026-2151 | Non renseignée | 3.1.3 | 2 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-2045 | Non renseignée | 3.0.6 | 2 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-1860 | Non renseignée | 3.0.6 | 1 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-2046 | Non renseignée | 3.1.4 | 2 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-2044 | Non renseignée | 3.1.5 | 2 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-2320 | Non renseignée | 3.1.6 | 2 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-3417 | Non renseignée | 3.0.6 | 1 |
+| pip-audit | requirements.txt | werkzeug 3.0.3 | PYSEC-2026-4312 | Non renseignée | 3.1.9 | 1 |
+| pip-audit | requirements.txt | jinja2 3.1.4 | PYSEC-2026-1475 | Non renseignée | 3.1.5 | 2 |
+| pip-audit | requirements.txt | jinja2 3.1.4 | PYSEC-2026-1472 | Non renseignée | 3.1.5 | 2 |
+| pip-audit | requirements.txt | jinja2 3.1.4 | PYSEC-2026-1471 | Non renseignée | 3.1.6 | 2 |
+| pip-audit | requirements.txt | requests 2.31.0 | PYSEC-2026-1873 | Non renseignée | 2.32.0 | 2 |
+| pip-audit | requirements.txt | requests 2.31.0 | PYSEC-2026-1872 | Non renseignée | 2.32.4 | 2 |
+| pip-audit | requirements.txt | requests 2.31.0 | PYSEC-2026-2275 | Non renseignée | 2.33.0 | 2 |
+
+![Audit des dépendances Python](preuves/J3/B-pip-audit.png)
+
+Trivy FS ne remonte aucune vulnérabilité correspondant aux seuils configurés pour requirements.txt. Les résultats peuvent différer selon les bases de données, les périmètres et les filtres de chaque outil. L'échec SCA provient ici de pip-audit.
+
+**Trivy Image** : image `vincitasks:security`, Debian 13.8.
+
+| Outil | Cible / paquet | CVE | Sévérité | Version installée | Correctif |
+|---|---|---|---|---|---|
+| Trivy Image | Image Debian / libzstd1 | CVE-2026-124851 | HIGH | 1.5.7+dfsg-1 | 1.5.7+dfsg-1+deb13u1 |
+
+Le risque indiqué dans les logs est une divulgation d'informations via un tampon non initialisé. Les dépendances Python affichées ne remontent aucune alerte dans le périmètre filtré de Trivy. Le scan image échoue car un correctif est disponible.
+
+![Résumé du scan image](preuves/J3/B-trivy-image-1.png)
+
+**Semgrep (SAST)** : 25 fichiers analysés, 564 règles disponibles, 187 exécutées et 21 alertes. Le job reste non bloquant conformément au TP. Le détail individuel des règles, fichiers et sévérités n'est pas disponible dans les logs fournis : le rapport SARIF a été archivé sur GitHub mais son contenu n'a pas été téléchargé dans les preuves locales. Il ne faut donc pas interpréter le succès du job comme une absence de vulnérabilité.
+
+![Résultat Semgrep](preuves/J3/B-semgrep.png)
+
+![Publication SARIF réussie](preuves/J3/B-publication-sarif.png)
+
+Les logs signalent également la dépréciation de CodeQL Action v3 et de Node.js 20 pour certaines actions, ainsi qu'un avertissement de cache Trivy. Ces avertissements ne sont pas la cause des trois échecs de sécurité. Nous avons conservé les versions demandées par le TP.
+
+#### Rapports et preuves
+
+Le pipeline a produit trois artefacts : `gitleaks-results.sarif` (6,61 Ko), `rapport-semgrep` (108 Ko) et `sbom-vincitasks` (12,7 Ko). Le SBOM est un inventaire des composants logiciels, au format CycloneDX. L'archivage a réussi malgré l'échec du scan image. Les fichiers d'artefacts eux-mêmes restent disponibles sur GitHub selon leur durée de rétention ; les extraits de logs sont joints ici.
+
+![Artefacts du premier pipeline](preuves/J3/B-artefacts.png)
+
+Extraits des logs : [Bandit](preuves/J3/logs/bandit.txt), [pip-audit](preuves/J3/logs/pip-audit.txt), [Trivy FS](preuves/J3/logs/trivy-fs.txt), [Trivy Image](preuves/J3/logs/trivy-image.txt), [Semgrep](preuves/J3/logs/semgrep.txt), [publication SARIF](preuves/J3/logs/sarif-publication.txt), [archivage SBOM](preuves/J3/logs/sbom-archivage.txt), [Gitleaks](preuves/J3/logs/gitleaks.txt).
+
+Dans Security and quality, Dependabot affiche 27 alertes ouvertes. Ce total n'est pas directement comparable aux 25 signalements de pip-audit car les fichiers et périmètres diffèrent. Code scanning était filtré sur main et indiquait que cette branche n'avait pas encore été analysée : notre workflow était encore sur la PR n°32.
+
+![Alertes Dependabot](preuves/J3/B-dependabot-alertes.png)
+
+![Code scanning avant fusion](preuves/J3/B-code-scanning-main.png)
+
+#### Étape 8 – Rendre les contrôles obligatoires
+
+Nous avons ajouté Secrets (gitleaks), Bandit, SCA et Image aux trois contrôles CI déjà requis dans le ruleset de main. Semgrep reste informatif. La mise à jour de la branche avant fusion reste obligatoire. La PR n°32 affiche trois contrôles Required en échec et le bouton de fusion est désactivé. Une conversation non résolue constitue également un blocage indépendant.
+
+![Sept contrôles obligatoires](preuves/J3/B-checks-obligatoires.png)
+
+![PR bloquée avant correction](preuves/J3/B-pr32-bloquee.png)
+
+### TP 3C – Remédiation, non-régression et conformité
+
+#### Étape 9 – Corriger le code
+
+Nous avons créé `fix/securite` à partir de `security/pipeline-securite` pour conserver le workflow de la partie B, qui ne pouvait pas encore être fusionné. Nous avons ajouté `tests/test_security.py` avant de modifier le code, selon la méthode RED puis GREEN.
+
+| Test | Avant | Correction | Après |
+|---|---|---|---|
+| test_sql_injection | Échec : une tâche est retournée | Requête SQL paramétrée avec `?` dans app/routes.py | Succès |
+| test_unsafe_yaml | Échec : HTTP 201 au lieu de 400 | `yaml.safe_load`, gestion de yaml.YAMLError et validation de la liste | Succès |
+| test_debug_disabled | Échec : debug=True | debug=False dans wsgi.py | Succès |
+| test_localhost_only | Échec : 0.0.0.0 | 127.0.0.1 dans wsgi.py | Succès |
+
+Les deux derniers tests inspectent l'arbre syntaxique Python (AST). Ils concernent le serveur de développement Flask et non Gunicorn, qui conserve son écoute sur le port 8000 dans le conteneur. Le test YAML utilise un exemple pédagogique inoffensif pour vérifier le refus de désérialisation. Les quatre tests échouaient avant correction (0,23 s), puis les douze tests (huit existants et quatre nouveaux) réussissent en 0,13 s. Bandit ne remonte plus d'alerte au seuil Medium, sur 115 lignes analysées.
+
+![RED : quatre tests échouent](preuves/J3/C-tests-red.png)
+
+![GREEN : douze tests réussissent](preuves/J3/C-tests-green.png)
+
+![Bandit après correction](preuves/J3/C-bandit-ok.png)
+
+Ruff a signalé W292 (retour à la ligne manquant en fin de tests/test_security.py). Nous avons utilisé `ruff check tests/test_security.py --fix`, puis `ruff check .` : aucun problème restant.
+
+![Erreur de formatage Ruff](preuves/J3/C-ruff-erreur.png)
+
+![Ruff corrigé](preuves/J3/C-ruff-ok.png)
+
+#### Étape 10 – Mettre à jour les dépendances
+
+Nous avons ciblé les versions correctives identifiées par pip-audit et les propositions Dependabot, sans fusionner les PR automatiques.
+
+| Dépendance | Avant | Après | Fichier |
+|---|---|---|---|
+| Flask | 3.0.3 | 3.1.3 | requirements.txt |
+| Werkzeug | 3.0.3 | 3.1.9 | requirements.txt |
+| Jinja2 | 3.1.4 | 3.1.6 | requirements.txt |
+| Requests | 2.31.0 | 2.33.0 | requirements.txt |
+| Pytest | 8.3.3 | 9.2.0 | requirements-dev.txt |
+
+Gunicorn 22.0.0, PyYAML 6.0.2 et Ruff 0.7.4 restent inchangés. requirements-dev.txt importe requirements.txt, ce qui évite de dupliquer les versions. Après installation dans l'environnement virtuel, les douze tests passent en 0,14 s, Ruff est au vert et les deux commandes `pip-audit -r requirements.txt` et `pip-audit -r requirements-dev.txt` affichent `No known vulnerabilities found`. Cette conclusion vaut pour les bases et versions analysées à la date du TP.
+
+![Tests et audits après mise à jour](preuves/J3/C-dependances-ok.png)
+
+#### Étape 11 – Correction de l'image et exception Trivy
+
+La reconstruction avec `docker build --pull --no-cache -t vincitasks:security .` a bien intégré les nouvelles dépendances Python mais n'a pas éliminé CVE-2026-124851 dans libzstd1.
+
+![Vulnérabilité résiduelle après reconstruction](preuves/J3/C-trivy-avant-correctif.png)
+
+Nous avons donc ajouté dans le stage final du Dockerfile, avant le passage à l'utilisateur non-root :
+
+```dockerfile
+RUN apt-get update \
+    && apt-get install -y --only-upgrade libzstd1 \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+La mise à jour est ciblée sur le paquet concerné ; les listes APT sont supprimées pour limiter la taille de l'image. Le multi-stage build, l'utilisateur appuser (UID 10001), le healthcheck et Gunicorn sont conservés. Après reconstruction, Trivy ne détecte plus de vulnérabilité HIGH ou CRITICAL avec correctif disponible.
+
+![Scan image sans vulnérabilité bloquante](preuves/J3/C-trivy-apres-correctif.png)
+
+Aucune exception réelle n'est donc nécessaire. Le format pédagogique prévu pour `.trivyignore` est entièrement commenté, afin de ne désactiver aucune détection :
+
+```text
+# Exemple fictif de derogation - PSSI R8
+# Identifiant : CVE-XXXX-XXXXX
+# Justification : Aucun correctif applicable disponible.
+# Valide par : RSSI fictif (simulation pedagogique)
+# Date de validation : 2026-12-02
+# Date d'expiration : 2027-01-01
+```
+
+La durée est de 30 jours maximum. Cet exemple ne constitue pas une dérogation réelle. La présence effective du fichier dans main reste à vérifier dans le dépôt final (pas de capture dédiée).
+
+#### Validation finale et déploiement
+
+La PR n°33 (`fix/securite` vers main) contient le pipeline de la partie B et les remédiations. Les neuf checks sont réussis et le binôme a approuvé la PR. Le blocage restant concernait une conversation non résolue ; la PR a ensuite été fusionnée avec le commit `890f996`. Code scanning indique six nouvelles alertes Semgrep sur cette PR : ce nombre ne représente pas nécessairement le total résiduel, et leur détail reste à analyser. Semgrep n'est pas obligatoire.
+
+![Neuf checks réussis après remédiation](preuves/J3/C-pr33-checks.png)
+
+![Approbation et fusion de la PR 33](preuves/J3/C-pr33-fusion.png)
+
+Le CD n°15 déclenché par le push de ce commit sur main réussit en 2 min 18 s. Le job image réussit en 35 s, deploy-recette en 13 s et deploy-production en 11 s. Release est ignoré car aucun tag de version n'a déclenché ce workflow. Le déploiement dans les environnements du TP et les smoke tests sont donc validés ; il ne s'agit pas d'une preuve de déploiement sur une infrastructure persistante externe. Le rollback n'a pas été retesté après durcissement. La fermeture de l'ancienne PR n°32 n'est pas attestée par une capture.
+
+![CD réussi après fusion](preuves/J3/C-cd-final.png)
+
+#### Étape 12 – Matrice de conformité PSSI
+
+Nous distinguons les règles couvertes, partiellement couvertes et non couvertes. Un contrôle au vert ne suffit pas à démontrer une conformité complète. Référence : annexe A du TP, PSSI VinciTasks fictive v2.1, R1 à R10.
+
+| Règle | Contrôle automatisé / couverture | Où dans le pipeline | Preuve produite | Limite ou risque résiduel / proposition |
+|---|---|---|---|---|
+| R1 – Secrets et révocation sous 24 h | Partielle : Gitleaks, hook local, Secret Protection, Push protection | Security / secrets et GitHub | [Refus pre-commit](preuves/J3/pre-commit-refus.png), [scan complet](preuves/J3/gitleaks-ci-scan-complet-ok.png) | Secret fictif encore dans l'historique, exception par empreinte. Révocation réelle non démontrée ; organiser rotation, audit et purge coordonnée si nécessaire. |
+| R2 – Revue et approbation | Couverte pour la fusion observée : ruleset et revue du code owner | PR vers main, environnement production | [PR approuvée](preuves/J3/C-pr33-fusion.png), [CD](preuves/J3/C-cd-final.png) | La revue humaine n'est pas une analyse automatique ; vérifier la séparation des approbateurs de production et l'absence de bypass. |
+| R3 – Pas de vulnérabilité haute/critique corrigible | Partielle : pip-audit, Trivy FS et Image bloquants | Security / sca, image | [Audit](preuves/J3/C-dependances-ok.png), [Trivy](preuves/J3/C-trivy-apres-correctif.png) | Scans ponctuels et bases évolutives ; CD reconstruit l'image sans gate explicite sur le digest final. Scanner et promouvoir le même digest. |
+| R4 – Analyse de code, Medium ou supérieur bloquant | Partielle : Bandit obligatoire, Semgrep informatif | Security / bandit, sast | [Bandit](preuves/J3/C-bandit-ok.png), [checks](preuves/J3/C-pr33-checks.png) | Semgrep non bloquant et six nouvelles alertes signalées ; étendre les gates selon la sévérité après qualification. |
+| R5 – Image minimale, non-root, scan avant publication | Partielle : python slim, multi-stage, USER appuser, Trivy | Dockerfile, Security / image | [Scan image](preuves/J3/C-trivy-apres-correctif.png) | Image scannée et image publiée construites séparément ; lier le scan au digest publié, vérifier régulièrement la base et l'utilisateur effectif. |
+| R6 – SBOM pour chaque version livrée | Partielle : CycloneDX archivé 90 jours | Security / image | [Artefacts](preuves/J3/B-artefacts.png), [log SBOM](preuves/J3/logs/sbom-archivage.txt) | SBOM non associé explicitement à chaque digest livré ; produire et publier le SBOM avec chaque release. |
+| R7 – Moindre privilège et coffre | Partielle : permissions par job, checkout sans persistance, GitHub Environment Secrets | CI, CD, rollback, Security | [Durcissement](preuves/J3/workflows-verifications.png), [secret](preuves/J3/secret-production.png) | Deux variables de stockage externalisées mais injection non démontrée ; valeurs vides par défaut. Autres actions encore par tag. Vérifier les secrets requis et épingler les autres actions. |
+| R8 – Dérogations justifiées, validées, 30 jours | Partielle : modèle commenté .trivyignore et empreinte Gitleaks | Configuration des scanners | [Scan avec exception](preuves/J3/gitleaks-local-ignore.png), modèle étape 11 | Aucune validation réelle RSSI ; expiration Gitleaks non automatisée. Instaurer une revue et un contrôle de dates. |
+| R9 – DAST en recette avant production | Non couverte | Aucun job DAST | [CD](preuves/J3/C-cd-final.png) : smoke tests uniquement | Ajouter un scan dynamique (par exemple OWASP ZAP) sur recette et conditionner la production à sa réussite. |
+| R10 – Journaux et preuves conservés 90 jours | Partielle : rétention explicite SARIF Semgrep et SBOM | Security / sast, image | [Artefacts](preuves/J3/B-artefacts.png), [log archivage](preuves/J3/logs/sbom-archivage.txt) | Rétention globale des logs et des autres artefacts non vérifiée. Configurer et contrôler la conservation de tous les éléments d'audit. |
+
+### Bilan final du jour 3
+
+| Indicateur | Avant | Après |
+|---|---:|---:|
+| Secrets codés en dur dans config.py | 3 | 0 |
+| Bandit (alertes initiales) | 5 | 0 au seuil Medium après correction |
+| Tests de sécurité réussis | 0/4 | 4/4 |
+| Tests pytest réussis | 8 | 12 |
+| Signalements pip-audit | 25 | 0 |
+| Vulnérabilités HIGH/CRITICAL corrigibles dans l'image | 1 | 0 |
+| Jobs de sécurité en échec | 3 | 0 |
+| Checks obligatoires sur main | 3 | 7 |
+
+Nous avons mis en place une démarche Shift Left : les contrôles commencent avant le commit, se poursuivent dans la PR et bloquent la fusion tant que les critères obligatoires ne sont pas satisfaits. Les tests de non-régression démontrent les corrections ciblées, puis le CD valide le déploiement de l'application corrigée. Les limites de conformité sont explicitées dans la matrice ; les alertes Semgrep doivent encore être qualifiées, le rollback retesté et le DAST ajouté. Les PR Dependabot n'ont pas été fusionnées dans le cadre du TP ; leur état après les mises à jour manuelles n'a pas été vérifié.
+
 
 ## Jour 4 – DAST, non-régression, performance du pipeline

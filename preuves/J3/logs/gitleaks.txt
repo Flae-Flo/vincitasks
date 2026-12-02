@@ -1,0 +1,31 @@
+##[group]Run docker run --rm \
+docker run --rm \
+  -v "$PWD:/repo" \
+  ghcr.io/gitleaks/gitleaks:v8.30.1 \
+  git /repo --log-opts="--all" -v --redact
+##[endgroup]
+Unable to find image 'ghcr.io/gitleaks/gitleaks:v8.30.1' locally
+v8.30.1: Pulling from gitleaks/gitleaks
+a43ab0c74cc4: Pulling fs layer
+61fdfd7c0175: Pulling fs layer
+d92b655ae8e2: Pulling fs layer
+d49a2dee86fb: Pulling fs layer
+d49a2dee86fb: Download complete
+cc89e3f50cd2: Download complete
+a43ab0c74cc4: Download complete
+61fdfd7c0175: Download complete
+d92b655ae8e2: Download complete
+d49a2dee86fb: Pull complete
+d92b655ae8e2: Pull complete
+a43ab0c74cc4: Pull complete
+61fdfd7c0175: Pull complete
+
+    ○
+    │╲
+    │ ○
+    ○ ░
+    ░    gitleaks
+
+2:34PM INF 46 commits scanned.
+2:34PM INF scanned ~58229 bytes (58.23 KB) in 111ms
+2:34PM INF no leaks found
