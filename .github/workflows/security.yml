@@ -75,7 +75,7 @@ jobs:
           sarif_file: semgrep.sarif
 
       - name: Archivage du rapport Semgrep
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: rapport-semgrep
@@ -176,7 +176,7 @@ jobs:
 
       - name: Archivage du SBOM
         if: always() && steps.build.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: sbom-vincitasks
           path: sbom.cdx.json
