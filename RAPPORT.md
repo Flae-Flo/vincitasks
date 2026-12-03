@@ -760,3 +760,7 @@ Nous avons mis en place une démarche Shift Left : les contrôles commencent ava
 
 
 ## Jour 4 – DAST, non-régression, performance du pipeline
+
+## Jour 4
+
+[Consulter le rapport du TP4](RAPPORT_J4.md)
