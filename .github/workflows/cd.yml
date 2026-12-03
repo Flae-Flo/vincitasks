@@ -10,6 +10,7 @@ permissions: {}
 jobs:
   image:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     outputs:
       version: ${{ steps.meta.outputs.version }}
@@ -54,6 +55,7 @@ jobs:
 
   deploy-recette:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: image
     environment: recette
 
@@ -88,6 +90,7 @@ jobs:
 
   deploy-production:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [image, deploy-recette]
     environment: production
 
@@ -134,6 +137,7 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: deploy-production
     if: startsWith(github.ref, 'refs/tags/v')
 
