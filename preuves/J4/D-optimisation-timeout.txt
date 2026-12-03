@@ -1,0 +1,2 @@
+Relevé terminal communiqué : timeout-minutes: 10
+CD : 4 jobs ; CI : 2 jobs ; DAST : 1 job ; Rollback : 1 job ; Security : 5 jobs. Total : 13 jobs.

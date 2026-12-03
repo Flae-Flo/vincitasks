@@ -1,0 +1,162 @@
+﻿2026-12-03T10:34:45.0887729Z ##[group]Run chmod a+w "$PWD"
+2026-12-03T10:34:45.0887898Z [36;1mchmod a+w "$PWD"[0m
+2026-12-03T10:34:45.0888052Z [36;1mdocker run --rm --network host \[0m
+2026-12-03T10:34:45.0888216Z [36;1m  -v "$PWD:/zap/wrk:rw" \[0m
+2026-12-03T10:34:45.0888378Z [36;1m  ghcr.io/zaproxy/zaproxy:stable \[0m
+2026-12-03T10:34:45.0888546Z [36;1m  zap-baseline.py \[0m
+2026-12-03T10:34:45.0888708Z [36;1m  -t http://localhost:8000/tasks \[0m
+2026-12-03T10:34:45.0888870Z [36;1m  -c zap-rules.tsv \[0m
+2026-12-03T10:34:45.0889015Z [36;1m  -r zap-rapport.html \[0m
+2026-12-03T10:34:45.0889164Z [36;1m  -J zap-rapport.json \[0m
+2026-12-03T10:34:45.0889305Z [36;1m  -I[0m
+2026-12-03T10:34:45.0911847Z shell: /usr/bin/bash -e {0}
+2026-12-03T10:34:45.0911988Z ##[endgroup]
+2026-12-03T10:34:45.1083353Z Unable to find image 'ghcr.io/zaproxy/zaproxy:stable' locally
+2026-12-03T10:34:45.7256668Z stable: Pulling from zaproxy/zaproxy
+2026-12-03T10:34:45.9910733Z 49e30b9de785: Pulling fs layer
+2026-12-03T10:34:45.9911282Z 5d1201b59587: Pulling fs layer
+2026-12-03T10:34:45.9912225Z 225d49f06b31: Pulling fs layer
+2026-12-03T10:34:45.9915388Z b1dd3d113aab: Pulling fs layer
+2026-12-03T10:34:45.9915789Z 313bf7c2be6a: Pulling fs layer
+2026-12-03T10:34:45.9916075Z 866dd595acba: Pulling fs layer
+2026-12-03T10:34:45.9916356Z 4daaf3f33148: Pulling fs layer
+2026-12-03T10:34:45.9916695Z 4f4fb700ef54: Pulling fs layer
+2026-12-03T10:34:45.9917043Z 585a37dd2ff3: Pulling fs layer
+2026-12-03T10:34:45.9917307Z bdfa679b8853: Pulling fs layer
+2026-12-03T10:34:45.9917566Z cc245033826d: Pulling fs layer
+2026-12-03T10:34:45.9917956Z 94673a336890: Pulling fs layer
+2026-12-03T10:34:45.9918236Z 425333ba0ad4: Pulling fs layer
+2026-12-03T10:34:45.9918495Z 30fc3c614b48: Pulling fs layer
+2026-12-03T10:34:45.9918773Z 885fbf6326ca: Pulling fs layer
+2026-12-03T10:34:45.9919039Z a146975d2433: Pulling fs layer
+2026-12-03T10:34:45.9919301Z d62dc27e0abd: Pulling fs layer
+2026-12-03T10:34:45.9919561Z 03b4a5a08121: Pulling fs layer
+2026-12-03T10:34:45.9919820Z de1ac0a49583: Pulling fs layer
+2026-12-03T10:34:45.9920088Z b9c515a22848: Pulling fs layer
+2026-12-03T10:34:46.0138635Z 4f4fb700ef54: Already exists
+2026-12-03T10:34:46.2149359Z 5d1201b59587: Download complete
+2026-12-03T10:34:46.2155443Z 425333ba0ad4: Download complete
+2026-12-03T10:34:46.2169572Z 94673a336890: Download complete
+2026-12-03T10:34:46.2202699Z 585a37dd2ff3: Download complete
+2026-12-03T10:34:46.2203034Z bdfa679b8853: Download complete
+2026-12-03T10:34:46.2220729Z 4daaf3f33148: Download complete
+2026-12-03T10:34:46.2221484Z d62dc27e0abd: Download complete
+2026-12-03T10:34:46.3137052Z b9c515a22848: Download complete
+2026-12-03T10:34:46.3141981Z 03b4a5a08121: Download complete
+2026-12-03T10:34:46.3157690Z a146975d2433: Download complete
+2026-12-03T10:34:46.3184476Z de1ac0a49583: Download complete
+2026-12-03T10:34:46.3194775Z cc245033826d: Download complete
+2026-12-03T10:34:46.3223086Z 30fc3c614b48: Download complete
+2026-12-03T10:34:46.3241437Z 885fbf6326ca: Download complete
+2026-12-03T10:34:46.9141126Z 49e30b9de785: Download complete
+2026-12-03T10:34:46.9146329Z b1dd3d113aab: Download complete
+2026-12-03T10:34:46.9150162Z 313bf7c2be6a: Download complete
+2026-12-03T10:34:48.9216709Z b1dd3d113aab: Pull complete
+2026-12-03T10:34:50.6124908Z 225d49f06b31: Download complete
+2026-12-03T10:34:52.7132778Z 866dd595acba: Download complete
+2026-12-03T10:34:59.9254244Z 866dd595acba: Pull complete
+2026-12-03T10:35:01.9258530Z 49e30b9de785: Pull complete
+2026-12-03T10:35:02.4154561Z 94673a336890: Pull complete
+2026-12-03T10:35:02.9139605Z 5d1201b59587: Pull complete
+2026-12-03T10:35:03.8131866Z 4f4fb700ef54: Pull complete
+2026-12-03T10:35:03.8175434Z d62dc27e0abd: Pull complete
+2026-12-03T10:35:03.9170052Z bdfa679b8853: Pull complete
+2026-12-03T10:35:05.1200542Z 225d49f06b31: Pull complete
+2026-12-03T10:35:05.5201442Z 313bf7c2be6a: Pull complete
+2026-12-03T10:35:06.2163024Z 4daaf3f33148: Pull complete
+2026-12-03T10:35:07.2156391Z 585a37dd2ff3: Pull complete
+2026-12-03T10:35:07.6180023Z cc245033826d: Pull complete
+2026-12-03T10:35:08.1137602Z 425333ba0ad4: Pull complete
+2026-12-03T10:35:08.1153895Z a146975d2433: Pull complete
+2026-12-03T10:35:08.2098639Z b9c515a22848: Pull complete
+2026-12-03T10:35:08.2102799Z 03b4a5a08121: Pull complete
+2026-12-03T10:35:08.2121683Z de1ac0a49583: Pull complete
+2026-12-03T10:35:08.2128641Z 30fc3c614b48: Pull complete
+2026-12-03T10:35:08.2137469Z 885fbf6326ca: Pull complete
+2026-12-03T10:35:08.2138115Z Digest: sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+2026-12-03T10:35:08.2138556Z Status: Downloaded newer image for ghcr.io/zaproxy/zaproxy:stable
+2026-12-03T10:35:39.6719782Z Using the Automation Framework
+2026-12-03T10:35:39.6720373Z Total of 5 URLs
+2026-12-03T10:35:39.6720806Z PASS: Vulnerable JS Library (Powered by Retire.js) [10003]
+2026-12-03T10:35:39.6721066Z PASS: In Page Banner Information Leak [10009]
+2026-12-03T10:35:39.6721255Z PASS: Cookie No HttpOnly Flag [10010]
+2026-12-03T10:35:39.6721499Z PASS: Cookie Without Secure Flag [10011]
+2026-12-03T10:35:39.6721832Z PASS: Re-examine Cache-control Directives [10015]
+2026-12-03T10:35:39.6723254Z PASS: Cross-Domain JavaScript Source File Inclusion [10017]
+2026-12-03T10:35:39.6723566Z PASS: Content-Type Header Missing [10019]
+2026-12-03T10:35:39.6723825Z PASS: Anti-clickjacking Header [10020]
+2026-12-03T10:35:39.6724114Z PASS: Information Disclosure - Debug Error Messages [10023]
+2026-12-03T10:35:39.6724390Z PASS: Information Disclosure - Sensitive Information in URL [10024]
+2026-12-03T10:35:39.6724841Z PASS: Information Disclosure - Sensitive Information in HTTP Referrer Header [10025]
+2026-12-03T10:35:39.6740763Z PASS: HTTP Parameter Override [10026]
+2026-12-03T10:35:39.6741083Z PASS: Information Disclosure - Suspicious Comments [10027]
+2026-12-03T10:35:39.6741387Z PASS: Off-site Redirect [10028]
+2026-12-03T10:35:39.6741627Z PASS: Cookie Poisoning [10029]
+2026-12-03T10:35:39.6741866Z PASS: User Controllable Charset [10030]
+2026-12-03T10:35:39.6744411Z PASS: User Controllable HTML Element Attribute (Potential XSS) [10031]
+2026-12-03T10:35:39.6744645Z PASS: Viewstate [10032]
+2026-12-03T10:35:39.6744784Z PASS: Directory Browsing [10033]
+2026-12-03T10:35:39.6744968Z PASS: Heartbleed OpenSSL Vulnerability (Indicative) [10034]
+2026-12-03T10:35:39.6745180Z PASS: Strict-Transport-Security Header [10035]
+2026-12-03T10:35:39.6745359Z PASS: HTTP Server Response Header [10036]
+2026-12-03T10:35:39.6745631Z PASS: Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s) [10037]
+2026-12-03T10:35:39.6745903Z PASS: X-Backend-Server Header Information Leak [10039]
+2026-12-03T10:35:39.6746101Z PASS: Secure Pages Include Mixed Content [10040]
+2026-12-03T10:35:39.6746550Z PASS: HTTP to HTTPS Insecure Transition in Form Post [10041]
+2026-12-03T10:35:39.6746783Z PASS: HTTPS to HTTP Insecure Transition in Form Post [10042]
+2026-12-03T10:35:39.6746996Z PASS: User Controllable JavaScript Event (XSS) [10043]
+2026-12-03T10:35:39.6747233Z PASS: Big Redirect Detected (Potential Sensitive Information Leak) [10044]
+2026-12-03T10:35:39.6747456Z PASS: Retrieved from Cache [10050]
+2026-12-03T10:35:39.6747649Z PASS: X-ChromeLogger-Data (XCOLD) Header Information Leak [10052]
+2026-12-03T10:35:39.6747880Z PASS: Cookie without SameSite Attribute [10054]
+2026-12-03T10:35:39.6748084Z PASS: CSP [10055]
+2026-12-03T10:35:39.6748223Z PASS: X-Debug-Token Information Leak [10056]
+2026-12-03T10:35:39.6748414Z PASS: Username Hash Found [10057]
+2026-12-03T10:35:39.6748582Z PASS: X-AspNet-Version Response Header [10061]
+2026-12-03T10:35:39.6748754Z PASS: PII Disclosure [10062]
+2026-12-03T10:35:39.6748904Z PASS: Timestamp Disclosure [10096]
+2026-12-03T10:35:39.6749056Z PASS: Hash Disclosure [10097]
+2026-12-03T10:35:39.6749209Z PASS: Cross-Domain Misconfiguration [10098]
+2026-12-03T10:35:39.6749373Z PASS: Source Code Disclosure [10099]
+2026-12-03T10:35:39.6749536Z PASS: Weak Authentication Method [10105]
+2026-12-03T10:35:39.6749694Z PASS: Reverse Tabnabbing [10108]
+2026-12-03T10:35:39.6749843Z PASS: Modern Web Application [10109]
+2026-12-03T10:35:39.6749996Z PASS: Dangerous JS Functions [10110]
+2026-12-03T10:35:39.6750301Z PASS: Authentication Request Identified [10111]
+2026-12-03T10:35:39.6750500Z PASS: Session Management Response Identified [10112]
+2026-12-03T10:35:39.6750689Z PASS: Verification Request Identified [10113]
+2026-12-03T10:35:39.6750889Z PASS: Script Served From Malicious Domain (polyfill) [10115]
+2026-12-03T10:35:39.6751078Z PASS: ZAP is Out of Date [10116]
+2026-12-03T10:35:39.6751231Z PASS: Absence of Anti-CSRF Tokens [10202]
+2026-12-03T10:35:39.6751398Z PASS: Private IP Disclosure [2]
+2026-12-03T10:35:39.6751594Z PASS: Server Side Technology Version with Known Vulnerabilities [20020]
+2026-12-03T10:35:39.6751810Z PASS: Session ID in URL Rewrite [3]
+2026-12-03T10:35:39.6751966Z PASS: Script Passive Scan Rules [50001]
+2026-12-03T10:35:39.6752662Z PASS: Stats Passive Scan Rule [50003]
+2026-12-03T10:35:39.6752899Z PASS: Insecure JSF ViewState [90001]
+2026-12-03T10:35:39.6753134Z PASS: Java Serialization Object [90002]
+2026-12-03T10:35:39.6753375Z PASS: Sub Resource Integrity Attribute Missing [90003]
+2026-12-03T10:35:39.6753562Z PASS: Charset Mismatch [90011]
+2026-12-03T10:35:39.6753717Z PASS: Application Error Disclosure [90022]
+2026-12-03T10:35:39.6753884Z PASS: WSDL File Detection [90030]
+2026-12-03T10:35:39.6754038Z PASS: Loosely Scoped Cookie [90033]
+2026-12-03T10:35:39.6754208Z IGNORE: Storable and Cacheable Content [10049] x 4 
+2026-12-03T10:35:39.6754407Z 	http://localhost:8000/ (404 Not Found)
+2026-12-03T10:35:39.6754588Z 	http://localhost:8000/robots.txt (404 Not Found)
+2026-12-03T10:35:39.6754783Z 	http://localhost:8000/sitemap.xml (404 Not Found)
+2026-12-03T10:35:39.6754968Z 	http://localhost:8000/tasks (200 OK)
+2026-12-03T10:35:39.6755167Z WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 2 
+2026-12-03T10:35:39.6755378Z 	http://localhost:8000/ (404 Not Found)
+2026-12-03T10:35:39.6755550Z 	http://localhost:8000/sitemap.xml (404 Not Found)
+2026-12-03T10:35:39.6755757Z WARN-NEW: Permissions Policy Header Not Set [10063] x 3 
+2026-12-03T10:35:39.6755948Z 	http://localhost:8000/ (404 Not Found)
+2026-12-03T10:35:39.6756119Z 	http://localhost:8000/robots.txt (404 Not Found)
+2026-12-03T10:35:39.6756306Z 	http://localhost:8000/sitemap.xml (404 Not Found)
+2026-12-03T10:35:39.6756546Z WARN-NEW: Cross-Origin-Resource-Policy Header Missing or Invalid [90004] x 1 
+2026-12-03T10:35:39.6756780Z 	http://localhost:8000/tasks (200 OK)
+2026-12-03T10:35:39.6756970Z FAIL-NEW: X-Content-Type-Options Header Missing [10021] x 1 
+2026-12-03T10:35:39.6757169Z 	http://localhost:8000/tasks (200 OK)
+2026-12-03T10:35:39.6757396Z FAIL-NEW: 1	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 1	PASS: 63
+2026-12-03T10:35:39.6757752Z Automation plan warnings:
+2026-12-03T10:35:39.6757989Z 	Job spider error accessing URL http://localhost:8000/ status code returned : 404 expected 200
+2026-12-03T10:35:40.2223648Z ##[error]Process completed with exit code 1.
